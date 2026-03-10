@@ -1,0 +1,23 @@
+{% extends 'core/base.html'%}
+{% block content %}
+
+<div class="project-card" data-name="{{ project.title }}" data-date="{{ project.date }}">
+    <div class="project-card-header">
+        <h2 class="mb-0">{{ object.title }}</h2>
+    </div>
+    <div class="project-card-body">
+        <span>{{ object.duedate|date:'F d, Y' }}</span>
+        <span>{{ object.datecreated|date:'F d, Y' }}</span>
+        <p>{{ object.description }}</p> <!-- Note the typo fixed here (descripton to description) -->
+        <p>{{ object.status}}</p>
+    </div>
+    <div class="but">
+        <form method="POST">
+            <a href="{% url 'app-projects' %}" class="btn btn-primary">back</a>
+            <a href="{% url 'project-update' project.pk %}"
+                class="btn btn-primary">Update</a>
+        </form>
+    </div>
+</div>
+
+{% endblock content %}

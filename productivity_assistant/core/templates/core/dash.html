@@ -1,0 +1,405 @@
+{% extends 'core/base.html'%}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.5.0/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css
+">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+    /* Sidebar styling */
+    .sidebar {
+        background-color: #000;
+        color: #fff;
+        transition: width 0.3s;
+        width: 80px;
+        height: 100vh;
+        position: fixed;
+        padding-top: 50px;
+        top: 0;
+        left: 0;
+    }
+
+    .sidebar.expanded {
+        width: 250px;
+    }
+
+    /* Profile section */
+    .sidebar .profile {
+        text-align: center;
+        height: 73px;
+    }
+
+    .sidebar .profile img {
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        margin-left: 10px;
+    }
+
+    .sidebar .profile .details {
+        text-align: left;
+        visibility: hidden;
+        opacity: 0;
+        transition: visibility 0s, opacity 0.6s linear;
+    }
+
+    .sidebar.expanded .profile .details {
+        display: flex;
+        visibility: visible;
+        opacity: 1;
+        margin: 0px 10px;
+        line-height: 1.1;
+    }
+
+    /* Dropdown icon styling */
+    .sidebar .profile .dropdown-icon {
+        position: relative;
+        float: right;
+        cursor: pointer;
+        padding: 10px;
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+    }
+
+    .dropdown:hover .dropdown-menu {
+        display: block;
+        top: 95px;
+        left: 58px;
+        border: none;
+    }
+
+    .sidebar .dropdown-menu {
+        display: none;
+        position: fixed;
+    }
+
+    .sidebar .dropdown-menu ul {
+        list-style: none;
+    }
+
+    .sidebar .dropdown-menu a {
+        padding: 15px;
+        color: #000000;
+        text-decoration: none;
+    }
+
+    .sidebar .create-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 10px;
+        margin-top: 15px;
+        background-color: #f05a28;
+        border-radius: 50px;
+        padding: 10px;
+        cursor: pointer;
+        color: #fff;
+        transition: width 0.3s;
+        width: 40px;
+        height: 40px;
+        font-size: 1.5rem;
+        position: relative;
+    }
+
+    .sidebar.expanded .create-btn {
+        width: 90%;
+        border-radius: 25px;
+    }
+
+    .sidebar .create-btn i {
+        position: absolute;
+        left: 8px;
+    }
+
+    .sidebar .create-btn a {
+        visibility: hidden;
+        opacity: 0;
+        transition: visibility 0s, opacity 0.6s linear;
+        text-decoration: none;
+        color: white;
+    }
+
+    .sidebar.expanded .create-btn a {
+        visibility: visible;
+        opacity: 1;
+        margin-left: 10px;
+        font-size: 1.1rem;
+    }
+
+    /* Sidebar elements */
+    .sidebar .sidebar-elements {
+        padding-left: 19px;
+        margin-top: 40px;
+    }
+
+    .sidebar .sidebar-elements a {
+        display: flex;
+        align-items: center;
+        margin: 40px 0;
+        color: #fff;
+        text-decoration: none;
+        font-size: 19px;
+    }
+
+    .sidebar .sidebar-elements a span {
+        display: none;
+    }
+
+    .sidebar.expanded .sidebar-elements a span {
+        display: inline;
+        margin-left: 10px;
+    }
+
+    /* Toggle button */
+    .toggle-btn {
+        position: absolute;
+        top: 10px;
+        right: -19px;
+        cursor: pointer;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background-color: #f05a28;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: none;
+        outline: none;
+        transition: transform 0.3s;
+    }
+
+    .toggle-btn:hover {
+        background-color: #f05a28;
+        color: white;
+    }
+
+    .toggle-btn i {
+        font-size: 1.2rem;
+        align-self: center;
+    }
+
+    /* Main content */
+    .main-content {
+        flex-grow: 1;
+        margin-left: 80px;
+        padding: 20px;
+        overflow-y: auto;
+        transition: margin-left 0.3s ease;
+    }
+
+    .sidebar.expanded+.main-content {
+        margin-left: 250px;
+    }
+
+    /* Card styling */
+    .card {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    /* Metric box styling */
+    .metric-box {
+        text-align: center;
+        border-radius: 5px;
+    }
+
+    /* Custom color classes */
+    .bg-light-green {
+        background-color: #d4edda;
+    }
+
+    .bg-light-blue {
+        background-color: #cce5ff;
+    }
+
+    .bg-light-red {
+        background-color: #f8d7da;
+    }
+
+    /* Progress bar styling */
+    .progress {
+        height: 20px;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="sidebar" id="sidebar">
+    <!-- Profile Section -->
+    <div class="profile d-flex">
+        <img src="{{ user.profile.image.url }}" alt="Profile Picture" style="object-fit: cover;">
+        <div class="details">
+            <div class="detail d-block">
+                <h6>{{ user.username }}</h6>
+                <p class="mb-0" style="font-size: 10px;">{{ user.email }}</p>
+            </div>
+            <!-- Dropdown Icon -->
+            <div class="dropdown" style="height: 45px;">
+                <i class="fa-solid fa-ellipsis-vertical p-3"></i>
+                <ul class="dropdown-menu" style="left: 80px;">
+                    <li><a class="dropdown-item rounded-4 p-3" href="{% url 'app-profile' %}">Settings</a></li>
+                    <li><a class="dropdown-item rounded-4 p-3" href="{% url 'app-login' %}">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Button -->
+    <div class="create-btn" id="createBtn" data-bs-toggle="tooltip" title="Create a new project">
+        <i class="bi bi-plus"></i>
+        <a href="{% url 'project-create'%}">Create a new project</a>
+    </div>
+
+    <!-- Sidebar Elements -->
+    <div class="sidebar-elements">
+        <a href="{% url 'app-dash' %}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a href="{% url 'app-projects' %}"><i class="bi bi-briefcase"></i><span>Projects</span></a>
+        <a href="{% url 'app-tasks' %}"><i class="bi bi-list-task"></i><span>Tasks</span></a>
+        <a href="{% url 'app-profile' %}"><i class="bi bi-person"></i><span>Profile</span></a>
+        <a href="{% url 'app-login' %}"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+    </div>
+
+    <!-- Toggle Button -->
+    <button class="btn btn-light toggle-btn" id="toggleBtn">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+</div>
+
+<div class="main-content" id="mainContent">
+    <div class="container pt-4">
+        <h1>Dashboard</h1>
+        <!-- Recent Activity Component -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Recent Activity</h5>
+                <div class="scrollable-list" style="max-height: 450px; overflow-y: auto;">
+                    <ul class="list-group list-group-flush">
+                        <!-- Check if there are any activities -->
+                        {% if recent_activities %}
+                        <!-- Loop through activities if available -->
+                        {% for activity in recent_activities %}
+                        {% if activity.activity_type == 'project' %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center rounded-4"
+                            style="height: 120px;">
+                            <div class="activity-info">
+                                <h6 class="mb-1">{{ activity.title }}</h6>
+                                <small class="text-muted mb-2">Category: Project</small>
+                                <p class="text-muted mb-0">{{ activity.description }}</p>
+                            </div>
+                            <div class="activity-meta d-flex align-items-center">
+                                <span class="text-muted me-3">Created: {{ activity.activity_date }}</span>
+                                <a href="{% url 'project-detail' activity.id %}"
+                                    class="btn btn-outline-primary btn-sm">View</a>
+                            </div>
+                        </li>
+                        {% elif activity.activity_type == 'task' %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center rounded-4"
+                            style="height: 120px;">
+                            <div class="activity-info">
+                                <h6 class="mb-1">{{ activity.title }}</h6>
+                                <small class="text-muted mb-2">Category: Task</small>
+                                <small class="text-muted mb-0">{{ activity.description }}</small>
+                            </div>
+                            <div class="activity-meta d-flex align-items-center">
+                                <span class="text-muted me-3">Created: {{ activity.activity_date }}</span>
+                                <a href="{% url 'app-tasks'%}" class="btn btn-outline-primary btn-sm">View</a>
+                            </div>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        {% else %}
+                        <!-- If no activities, display a message -->
+                        <li class="list-group-item text-center">
+                            <p class="mb-0">No projects and tasks found.</p>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <!-- Project Metrics -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm rounded">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Project Metrics</h5>
+                        <div class="progress" style="height: 30px;">
+                            <!-- Progress Bar (dynamic width) -->
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                                style="width: {{ project_progress }}%;" aria-valuenow="{{ project_progress }}"
+                                aria-valuemin="0" aria-valuemax="100">
+                                {{ project_progress }}%
+                            </div>
+                        </div>
+                        <p class="mt-3">
+                            Total Projects: {{ totalpro }} | Completed Projects: {{ completedpro }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Metrics -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm rounded">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Task Metrics</h5>
+                        <div class="progress" style="height: 30px;">
+                            <!-- Progress Bar (dynamic width) -->
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                                style="width: {{ task_progress }}%;" aria-valuenow="{{ task_progress }}"
+                                aria-valuemin="0" aria-valuemax="100">
+                                {{ task_progress }}%
+                            </div>
+                        </div>
+                        <p class="mt-3">
+                            Total Tasks: {{ totaltask }} | Completed Tasks: {{ completedtask }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const createBtn = document.getElementById('createBtn');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const mainContent = document.getElementById('mainContent');
+    const toggleicon = document.getElementsByClassName('.togglebtn i')
+
+    // Tooltip Initialization
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Sidebar Toggle Button Functionality
+    toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('expanded');
+        document.body.classList.toggle('expanded');
+
+        // Toggle icon classes
+        if (sidebar.classList.contains('expanded')) {
+            toggleBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        } else {
+            toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        }
+    });
+
+    // Create Button Functionality (Expands sidebar when clicked)
+    createBtn.addEventListener('click', () => {
+        sidebar.classList.add('expanded');
+        document.body.classList.add('expanded');
+
+        // Ensure the toggle icon changes to "fa-chevron-left" when the sidebar expands
+        toggleBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    });
+</script>
+
+
+{% endblock %}

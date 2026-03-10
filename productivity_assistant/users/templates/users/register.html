@@ -1,0 +1,134 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        padding: 1rem;
+    }
+
+    .auth-form {
+        width: 100%;
+        max-width: 450px;
+        padding: 2rem;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .auth-form h2 {
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-form .form-control {
+        border-radius: 8px;
+    }
+
+    .toggle-password {
+        cursor: pointer;
+        position: absolute;
+        right: 15px;
+        top: 40px;
+    }
+
+    .form-toggle {
+        cursor: pointer;
+        color: #007bff;
+    }
+
+    .error-message {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    @media (max-width: 576px) {
+        .auth-form {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-form">
+        <h2>Join Now</h2>
+        <form method="post">
+            {% csrf_token %}
+            
+            <!-- Username Field -->
+            <div class="mb-3">
+                <label for="id_username" class="form-label">Full Name</label>
+                <input type="text" name="username" class="form-control" id="id_username" placeholder="Enter your full name" required>
+                {% if form.username.errors %}
+                    <div class="error-message">{{ form.username.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Email Field -->
+            <div class="mb-3">
+                <label for="id_email" class="form-label">Email address</label>
+                <input type="email" name="email" class="form-control" id="id_email" placeholder="Enter your email"required>
+                {% if form.email.errors %}
+                    <div class="error-message">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Password1 Field -->
+            <div class="mb-3 position-relative">
+                <label for="id_password1" class="form-label">Password</label>
+                <input type="password" name="password1" class="form-control" id="id_password1" placeholder="Enter your password" required>
+                <span class="toggle-password" onclick="togglePassword('id_password1', 'password1Icon')">
+                    <i id="password1Icon" class="fas fa-eye"></i>
+                </span>
+                {% if form.password1.errors %}
+                    <div class="error-message">{{ form.password1.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Password2 Field -->
+            <div class="mb-3 position-relative">
+                <label for="id_password2" class="form-label">Confirm Password</label>
+                <input type="password" name="password2" class="form-control" id="id_password2" placeholder="Confirm your password" required>
+                <span class="toggle-password" onclick="togglePassword('id_password2', 'password2Icon')">
+                    <i id="password2Icon" class="fas fa-eye"></i>
+                </span>
+                {% if form.password2.errors %}
+                    <div class="error-message">{{ form.password2.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Terms and Conditions Checkbox -->
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+
+            <p class="mt-3 text-center">
+                <span class="form-toggle">
+                    <a href="{% url 'app-login'%}" style="text-decoration: none;">Already have an account? Login here</a>.</span>
+            </p>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Password toggle functionality
+    function togglePassword(inputId, iconId) {
+        const passwordField = document.getElementById(inputId);
+        const passwordIcon = document.getElementById(iconId);
+
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            passwordIcon.classList.remove('fa-eye');
+            passwordIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordField.type = 'password';
+            passwordIcon.classList.remove('fa-eye-slash');
+            passwordIcon.classList.add('fa-eye');
+        }
+    }
+</script>
+
+{% endblock %}

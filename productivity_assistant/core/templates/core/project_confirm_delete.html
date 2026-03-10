@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="content">
+    <form method="POST">
+        {% csrf_token %}
+        <fieldset class="form-group">
+            <h2>Are you sure that you want to delete "{{ object.title}}" </h2>
+        </fieldset>
+        <div class="form-group">
+            <a href="{% url 'project-detail' object.id %}" class="btn btn-primary">Cancel</a>
+            <button type="submit" class="btn btn-outline-secondary">Delete Project</button>
+        </div>
+    </form>
+</div>
+
+{% endblock content %}
