@@ -159,59 +159,6 @@ def mark_task_complete(request, task_title):
 
 @login_required
 def dash(request):
-    projects = Project.objects.filter(author=request.user).values('id', 'title', 'datecreated', 'description', 'status')
-    tasks = Task.objects.filter(author=request.user).values('id', 'title', 'createdate', 'status')
-
-    totalproject = Project.objects.all().count()
-    completedprojects = Project.objects.filter(status='Completed').count()
-
-    alltask = Task.objects.all().count()
-    completetasks = Task.objects.filter(status='Completed').count()
-
-    # Calculate project progress percentage
-    project_progress = (completedprojects / totalproject * 100) if totalproject > 0 else 0
-
-    # Calculate task progress percentage
-    task_progress = (completetasks / alltask * 100) if alltask > 0 else 0
-
-    # Recent activities (combine projects and tasks)
-    recent_activities = []
-
-    for project in projects:
-        recent_activities.append({
-            'id': project['id'],
-            'title': project['title'],
-            'description': project['description'],
-            'activity_date': project['datecreated'],
-            'activity_type': 'project',
-            'status': project['status']
-        })
-
-    for task in tasks:
-        recent_activities.append({
-            'id': task['id'],
-            'title': task['title'],
-            'activity_date': task['createdate'],
-            'activity_type': 'task',
-            'status': task['status']
-        })
-
-    # Sort by activity_date (descending order)
-    recent_activities.sort(key=lambda x: x['activity_date'].date() if isinstance(x['activity_date'], datetime) else x['activity_date'], reverse=True)
-
-    context = {
-        'recent_activities': recent_activities,
-        'totalpro': totalproject,
-        'completedpro': completedprojects,
-        'project_progress': project_progress,  # Percentage progress for projects
-        'totaltask': alltask,
-        'completedtask': completetasks,
-        'task_progress': task_progress,  # Percentage progress for tasks
-    }
-
-    return render(request, 'core/dash.html', context)
-@login_required
-def dash(request):
     # Filter projects and tasks by the logged-in user
     projects = Project.objects.filter(author=request.user).values('id', 'title', 'datecreated', 'description', 'status')
     tasks = Task.objects.filter(author=request.user).values('id', 'title', 'createdate', 'status')
